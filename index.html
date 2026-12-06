@@ -1,0 +1,817 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اختبار الرياضيات - الفترة الثانية | الصف الخامس الابتدائي</title>
+
+  <!-- خطوط عربية واضحة وعصرية -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS للتصميم المتجاوب -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- مكتبة html2canvas لتحويل التقرير إلى صورة عالية الدقة -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <!-- مترجم TypeScript الفوري للعمل مباشرة في المتصفح -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/typescript/5.3.3/typescript.min.js"></script>
+
+  <style>
+    * {
+      font-family: 'Tajawal', sans-serif;
+    }
+
+    body {
+      background-color: #f1f5f9;
+      color: #1e293b;
+    }
+
+    .option-card {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .option-card:hover:not(.disabled-option) {
+      transform: translateY(-1px);
+      border-color: #3b82f6;
+      background-color: #f8fafc;
+    }
+
+    .option-selected {
+      background-color: #eff6ff !important;
+      border-color: #2563eb !important;
+      color: #1e3a8a !important;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12);
+    }
+
+    .option-correct {
+      background-color: #dcfce7 !important;
+      border-color: #16a34a !important;
+      color: #14532d !important;
+      font-weight: 700;
+    }
+
+    .option-wrong {
+      background-color: #fee2e2 !important;
+      border-color: #dc2626 !important;
+      color: #7f1d1d !important;
+      font-weight: 700;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-up {
+      animation: fadeSlideUp 0.4s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased pb-12">
+
+  <!-- شريط تقدم علوي ثابت -->
+  <div class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2 text-sm font-bold text-blue-900">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-teal-500"></span>
+        <span>تقدم الحل: <span id="progress-text">٠ من ١٠</span></span>
+      </div>
+      <div class="flex-1 max-w-xs bg-slate-200 h-2.5 rounded-full overflow-hidden">
+        <div id="progress-bar" class="bg-gradient-to-l from-teal-500 to-blue-700 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-3xl mx-auto px-4 pt-6">
+    <!-- الترويسة الرسمية -->
+    <header class="bg-gradient-to-br from-blue-950 via-blue-900 to-indigo-800 text-white rounded-2xl p-6 sm:p-8 text-center shadow-xl mb-6 relative overflow-hidden">
+      <div class="absolute -top-10 -left-10 w-36 h-36 bg-white/5 rounded-full blur-xl"></div>
+      <div class="absolute -bottom-12 -right-10 w-44 h-44 bg-teal-400/10 rounded-full blur-xl"></div>
+
+      <div class="inline-flex items-center gap-2 bg-white/15 px-4 py-1 rounded-full text-xs sm:text-sm font-bold mb-3">
+        <span>المملكة العربية السعودية • وزارة التعليم</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-1">مدارس دار الصفوة الأهلية</h1>
+      <h2 class="text-base sm:text-lg font-medium text-blue-100 mb-5">اختبار مادة الرياضيات - الفترة الثانية (الترم الأول)</h2>
+
+      <div class="flex flex-wrap justify-center gap-2.5">
+        <span class="bg-white/15 backdrop-blur-sm border border-white/20 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold">
+          الصف: الخامس الابتدائي
+        </span>
+        <span class="bg-white/15 backdrop-blur-sm border border-white/20 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold">
+          المعلم: مصطفى محمد
+        </span>
+        <span class="bg-white/15 backdrop-blur-sm border border-white/20 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold">
+          عدد الأسئلة: ١٠ أسئلة
+        </span>
+        <span class="bg-amber-400/20 border border-amber-300/40 text-amber-200 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold">
+          الدرجة الكلية: ١٠ درجات
+        </span>
+      </div>
+    </header>
+
+    <!-- صندوق تنبيه مخصص (بديل alert) -->
+    <div id="custom-toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-5 py-3.5 rounded-xl shadow-2xl border border-slate-700 text-sm sm:text-base font-bold flex items-center gap-3 max-w-md w-[92%]">
+      <span id="toast-icon" class="text-amber-400 text-xl">⚠️</span>
+      <span id="toast-message" class="flex-1"></span>
+    </div>
+
+    <!-- بطاقة بيانات الطالب -->
+    <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-md border-r-4 border-teal-600 mb-6">
+      <h3 class="text-base font-extrabold text-blue-950 mb-4 flex items-center gap-2">
+        <svg class="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+        </svg>
+        <span>بيانات الطالب</span>
+      </h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="student-name" class="block text-sm font-bold text-slate-700 mb-1.5">
+            اسم الطالب الثلاثي <span class="text-red-600">*</span>
+          </label>
+          <input
+            type="text"
+            id="student-name"
+            placeholder="اكتب اسمك الكامل هنا..."
+            class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-600 focus:outline-none text-base font-medium transition"
+          />
+        </div>
+        <div>
+          <label for="student-class" class="block text-sm font-bold text-slate-700 mb-1.5">
+            اختيار الفصل <span class="text-red-600">*</span>
+          </label>
+          <select
+            id="student-class"
+            class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-600 focus:outline-none text-base font-bold text-slate-800 bg-white transition"
+          >
+            <option value="خامس / أ">خامس / أ</option>
+            <option value="خامس / ب">خامس / ب</option>
+            <option value="خامس / ج">خامس / ج</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- نموذج الأسئلة -->
+    <form id="quiz-form" novalidate>
+      <div id="questions-container" class="space-y-5"></div>
+
+      <div class="mt-8">
+        <button
+          type="submit"
+          id="submit-btn"
+          class="w-full py-4 px-6 rounded-2xl bg-gradient-to-l from-blue-900 to-blue-700 hover:from-blue-800 hover:to-blue-600 text-white font-extrabold text-lg shadow-lg shadow-blue-900/25 transition transform active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span>إنهاء الاختبار وعرض الدرجة وطريقة الحل</span>
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </button>
+      </div>
+    </form>
+
+    <!-- قسم النتيجة والتقرير المصور -->
+    <section id="result-section" class="hidden mt-8 animate-fade-up">
+      <!-- المنطقة التي سيتم تحويلها إلى صورة عبر html2canvas -->
+      <div id="report-capture-area" class="bg-white border-2 border-blue-900 rounded-2xl p-5 sm:p-7 shadow-xl">
+        <div class="text-center border-b-2 border-dashed border-slate-300 pb-4 mb-5">
+          <div class="text-xs font-extrabold text-teal-700 mb-1">مدارس دار الصفوة الأهلية • الصف الخامس الابتدائي • المعلم: مصطفى محمد</div>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-blue-950">تقرير نتيجة اختبار الرياضيات - الفترة الثانية</h3>
+        </div>
+
+        <!-- بيانات الطالب والتقدير -->
+        <div class="grid grid-cols-2 gap-3 bg-slate-50 border border-slate-200 p-4 rounded-xl mb-5 text-sm sm:text-base font-bold">
+          <div class="text-slate-700">اسم الطالب: <span id="rep-name" class="text-blue-950 font-extrabold">-</span></div>
+          <div class="text-slate-700">الفصل: <span id="rep-class" class="text-blue-950 font-extrabold">-</span></div>
+          <div class="text-slate-700">التاريخ: <span id="rep-date" class="text-slate-900">-</span></div>
+          <div class="text-slate-700">المعلم: <span class="text-blue-950 font-extrabold">مصطفى محمد</span></div>
+          <div class="col-span-2 text-slate-700">التقدير: <span id="rep-grade" class="text-teal-700 font-extrabold">-</span></div>
+        </div>
+
+        <!-- بيانات الطالب والتقدير -->
+        <div class="grid grid-cols-2 gap-3 bg-slate-50 border border-slate-200 p-4 rounded-xl mb-5 text-sm sm:text-base font-bold">
+          <div class="text-slate-700">اسم الطالب: <span id="rep-name" class="text-blue-950 font-extrabold">-</span></div>
+          <div class="text-slate-700">الفصل: <span id="rep-class" class="text-blue-950 font-extrabold">-</span></div>
+          <div class="text-slate-700">التاريخ: <span id="rep-date" class="text-slate-900">-</span></div>
+          <div class="text-slate-700">التقدير: <span id="rep-grade" class="text-teal-700 font-extrabold">-</span></div>
+        </div>
+
+        <!-- شارة الدرجة النهائية -->
+        <div class="bg-gradient-to-br from-slate-900 via-blue-950 to-blue-900 text-white rounded-2xl p-5 text-center mb-5 shadow-md">
+          <div class="text-sm font-bold text-blue-200 mb-1">الدرجة النهائية المستحقة</div>
+          <div class="text-4xl sm:text-5xl font-extrabold text-amber-300 tracking-wide">
+            <span id="rep-score">٠</span> <span class="text-2xl text-white">/ ١٠</span>
+          </div>
+        </div>
+
+        <!-- جدول ملخص الإجابات -->
+        <div class="overflow-x-auto rounded-xl border border-slate-300">
+          <table class="w-full text-xs sm:text-sm text-center border-collapse">
+            <thead>
+              <tr class="bg-slate-200 text-blue-950 font-extrabold">
+                <th class="py-2.5 px-2 border-b border-slate-300">السؤال</th>
+                <th class="py-2.5 px-2 border-b border-slate-300">إجابة الطالب</th>
+                <th class="py-2.5 px-2 border-b border-slate-300">الإجابة الصحيحة</th>
+                <th class="py-2.5 px-2 border-b border-slate-300">النتيجة</th>
+              </tr>
+            </thead>
+            <tbody id="rep-table-body" class="divide-y divide-slate-200 font-bold"></tbody>
+          </table>
+        </div>
+
+        <div class="mt-4 text-center text-xs text-slate-500 font-bold">
+          تم التصحيح إلكترونياً • مع تمنياتنا لك بدوام التفوق والنجاح
+        </div>
+      </div>
+
+      <!-- أزرار الإجراءات بعد ظهور النتيجة -->
+      <div class="mt-5 space-y-3">
+        <button
+          type="button"
+          id="send-whatsapp-btn"
+          class="w-full py-4 px-5 rounded-2xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-extrabold text-base sm:text-lg shadow-lg shadow-green-600/25 transition flex items-center justify-center gap-2.5 cursor-pointer"
+        >
+          <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+          </svg>
+          <span>إرسال صورة التقرير مباشرة إلى واتساب المعلم (0572542247)</span>
+        </button>
+
+        <div id="share-hint" class="hidden bg-amber-50 border border-amber-300 text-amber-900 p-3.5 rounded-xl text-sm font-bold text-center"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button
+            type="button"
+            id="download-img-btn"
+            class="w-full py-3.5 px-4 rounded-xl bg-teal-700 hover:bg-teal-600 text-white font-bold text-base shadow transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>تنزيل صورة التقرير مباشرة</span>
+          </button>
+
+          <button
+            type="button"
+            id="retry-btn"
+            class="w-full py-3.5 px-4 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-base shadow transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>إعادة الاختبار</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- كود TypeScript الكامل للتطبيق -->
+  <script type="text/typescript">
+    interface QuestionOption {
+      key: string;
+      text: string;
+    }
+
+    interface TableData {
+      headers: string[];
+      rows: string[][];
+    }
+
+    interface Question {
+      originalNumber: number;
+      text: string;
+      table?: TableData;
+      options: QuestionOption[];
+      correctKey: string;
+      explanation: string;
+    }
+
+    interface StudentAnswerRecord {
+      questionNum: number;
+      selectedText: string;
+      correctText: string;
+      isCorrect: boolean;
+    }
+
+    // رقم واتساب المعلم بالصيغة الدولية للسعودية
+    const TEACHER_WHATSAPP: string = "966572542247";
+
+    // الأسئلة العشرة المعتمدة بنصوصها وخياراتها والأرقام العربية والجدول دون أي تغيير
+    const QUESTIONS: Question[] = [
+      {
+        originalNumber: 1,
+        text: "أوجد ناتج الضرب: ٣٢ × ١٣",
+        options: [
+          { key: "أ", text: "أ) ٤١٦" },
+          { key: "ب", text: "ب) ٩٦" },
+          { key: "ج", text: "ج) ١٢٨" },
+          { key: "د", text: "د) ٤٠٦" }
+        ],
+        correctKey: "أ",
+        explanation: "نضرب ٣٢ × ٣ = ٩٦، ثم نضرب ٣٢ × ١٠ = ٣٢٠، وبجمع الناتجين: ٩٦ + ٣٢٠ = ٤١٦."
+      },
+      {
+        originalNumber: 2,
+        text: "وزعت هند ٥٩٨ كيلو جرامًا من التمر على ٢٣ عائلة. كم كيلوجرامًا تقريبًا كان نصيب العائلة الواحدة؟",
+        options: [
+          { key: "أ", text: "أ) ٢٠" },
+          { key: "ب", text: "ب) ٣٠" },
+          { key: "ج", text: "ج) ٤٠" },
+          { key: "د", text: "د) ٥٠" }
+        ],
+        correctKey: "ب",
+        explanation: "نستعمل التقريب والأعداد المتناغمة: نقرب ٥٩٨ إلى ٦٠٠، ونقرب ٢٣ إلى ٢٠، ثم نقسم: ٦٠٠ ÷ ٢٠ = ٣٠ كيلوجرامًا تقريبًا."
+      },
+      {
+        originalNumber: 3,
+        text: "في مسألة توزيع ٤٦ وجبة طعام على ٣ أسر ، ماذا يمثل الباقي (١)؟",
+        options: [
+          { key: "أ", text: "أ) وجبة إضافية تحصل عليها إحدى الأسر" },
+          { key: "ب", text: "ب) وجبة واحدة متبقية لا يمكن توزيعها بالتساوي" },
+          { key: "ج", text: "ج) عدد الأسر المحتاجة" },
+          { key: "د", text: "د) عدد الوجبات لكل أسرة" }
+        ],
+        correctKey: "ب",
+        explanation: "عند قسمة ٤٦ ÷ ٣ = ١٥ والباقي ١، أي أن كل أسرة تأخذ ١٥ وجبة وتتبقى وجبة واحدة لا يمكن توزيعها بالتساوي على الأسر الثلاث."
+      },
+      {
+        originalNumber: 4,
+        text: "يصنع خبازان في مخبز ٨ كعكات كل ساعتين، وينتج كل منهما العدد نفسه من الكعك. كم كعكة يصنع الخباز الواحد كل ساعتين؟",
+        options: [
+          { key: "أ", text: "أ) ٢" },
+          { key: "ب", text: "ب) ٨" },
+          { key: "ج", text: "ج) ٤" },
+          { key: "د", text: "د) ١٦" }
+        ],
+        correctKey: "ج",
+        explanation: "نقسم عدد الكعكات الكلي على عدد الخبازين في نفس المدة (ساعتين): ٨ ÷ ٢ = ٤ كعكات."
+      },
+      {
+        originalNumber: 5,
+        text: "تقطع سيارة مسافة ٢٤٠ كم في ٣ ساعات. كم تقطع في الساعة الواحدة؟",
+        options: [
+          { key: "أ", text: "أ) ٦٠ كم" },
+          { key: "ب", text: "ب) ٧٠ كم" },
+          { key: "ج", text: "ج) ٨٠ كم" },
+          { key: "د", text: "د) ٩٠ كم" }
+        ],
+        correctKey: "ج",
+        explanation: "لإيجاد المسافة في الساعة الواحدة نقسم المسافة الكلية على الزمن: ٢٤٠ ÷ ٣ = ٨٠ كم."
+      },
+      {
+        originalNumber: 6,
+        text: "باستعمال الجدول المجاور، ما مجموع المسافتين اللتين قطعتهما العائلة يومي الخميس والجمعة ؟",
+        table: {
+          headers: ["اليوم", "المسافة (كم)"],
+          rows: [
+            ["الأربعاء", "٣٤٥"],
+            ["الخميس", "٥٠"],
+            ["الجمعة", "٨٩"],
+            ["السبت", "٢٧٩"]
+          ]
+        },
+        options: [
+          { key: "أ", text: "أ) ١٣٩ كم" },
+          { key: "ب", text: "ب) ١٤٩ كم" },
+          { key: "ج", text: "ج) ٣٩ كم" },
+          { key: "د", text: "د) ١٢٩ كم" }
+        ],
+        correctKey: "أ",
+        explanation: "من الجدول: مسافة يوم الخميس = ٥٠ كم، ومسافة يوم الجمعة = ٨٩ كم. نجمع المسافتين: ٥٠ + ٨٩ = ١٣٩ كم."
+      },
+      {
+        originalNumber: 7,
+        text: "تعيش كل ١٣ فقمةً في منطقة مساحتها كيلومتر مربع واحد. بتقريب العاملين كليهما إلى أقرب عشرة، كم فقمة تقريباً تعيش في منطقة مساحتها ٩٢ كيلومتراً مربعاً ؟",
+        options: [
+          { key: "أ", text: "أ) ٩٢٠ فقمة" },
+          { key: "ب", text: "ب) ١٠٠٠ فقمة" },
+          { key: "ج", text: "ج) ٩٠٠ فقمة" },
+          { key: "د", text: "د) ٩٠ فقمة" }
+        ],
+        correctKey: "ج",
+        explanation: "نقرب ١٣ إلى أقرب عشرة فتصبح ١٠، ونقرب ٩٢ إلى أقرب عشرة فتصبح ٩٠. ثم نضرب: ١٠ × ٩٠ = ٩٠٠ فقمة."
+      },
+      {
+        originalNumber: 9,
+        text: "لتقدير ناتج ضرب ٢٤ × ٨ باستعمال الأعداد المتناغمة، بأي عدد نستبدل العدد ٢٤؟",
+        options: [
+          { key: "أ", text: "أ) ٣٠" },
+          { key: "ب", text: "ب) ٢٠" },
+          { key: "ج", text: "ج) ٢٥" },
+          { key: "د", text: "د) ١٠" }
+        ],
+        correctKey: "ج",
+        explanation: "العدد ٢٥ قريب من ٢٤ ويسهل ضربه ذهنياً في ٨ (لأن ٢٥ × ٤ = ١٠٠، وبالتالي ٢٥ × ٨ = ٢٠٠)، لذا يُعد ٢٥ العدد المتناغم الأنسب."
+      },
+      {
+        originalNumber: 10,
+        text: "يحفر التمساح الأمريكي جُحرًا في الطين ليحمي نفسَهُ مِنَ الحرارة العالية أو البرودة الشديدة. فإذا حَفَرَتْ مجموعةٌ مِنَ التماسيح ١٠ جحور، طول كل منها ٢٥ مترًا، فما الطول الكلي للجحور؟",
+        options: [
+          { key: "أ", text: "أ) ٢٥٠ مترًا" },
+          { key: "ب", text: "ب) ٣٥ مترًا" },
+          { key: "ج", text: "ج) ٢٥٠٠ متر" },
+          { key: "د", text: "د) ٢٠٥ أمتار" }
+        ],
+        correctKey: "أ",
+        explanation: "نضرب عدد الجحور في طول الجحر الواحد: ١٠ × ٢٥ = ٢٥٠ مترًا."
+      },
+      {
+        originalNumber: 11,
+        text: "أي العبارات التالية تمثل الجملة اللفظية: \"ن مضروبًا في ١٢\"؟",
+        options: [
+          { key: "أ", text: "أ) ١٢ + ن" },
+          { key: "ب", text: "ب) ١٢ ÷ ن" },
+          { key: "ج", text: "ج) ١٢ ن" },
+          { key: "د", text: "د) ن - ١٢" }
+        ],
+        correctKey: "ج",
+        explanation: "عملية الضرب في العبارات الجبرية تُكتب بوضع العدد بجانب المتغير مباشرة دون إشارة، فتُكتب ١٢ ن (وتعني ١٢ × ن)."
+      }
+    ];
+
+    let toastTimeout: number | undefined;
+
+    function showNotification(message: string, icon: string = "⚠️"): void {
+      const toast = document.getElementById("custom-toast") as HTMLElement;
+      const msgEl = document.getElementById("toast-message") as HTMLElement;
+      const iconEl = document.getElementById("toast-icon") as HTMLElement;
+
+      msgEl.textContent = message;
+      iconEl.textContent = icon;
+      toast.classList.remove("hidden");
+
+      if (toastTimeout) window.clearTimeout(toastTimeout);
+      toastTimeout = window.setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 3800);
+    }
+
+    function toArabicDigits(num: number): string {
+      const arabicNums: string[] = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+      return num.toString().replace(/\d/g, (d: string) => arabicNums[parseInt(d, 10)]);
+    }
+
+    function getGradeLabel(score: number): string {
+      if (score >= 9) return "ممتاز 🌟";
+      if (score >= 8) return "جيد جداً 👏";
+      if (score >= 6) return "جيد 👍";
+      return "يحتاج إلى مراجعة 📚";
+    }
+
+    function updateProgress(): void {
+      let answeredCount: number = 0;
+      for (let i = 0; i < QUESTIONS.length; i++) {
+        const checked = document.querySelector<HTMLInputElement>(`input[name="q_${i}"]:checked`);
+        if (checked) answeredCount++;
+      }
+      const percentage = (answeredCount / QUESTIONS.length) * 100;
+      const progressText = document.getElementById("progress-text") as HTMLElement;
+      const progressBar = document.getElementById("progress-bar") as HTMLElement;
+
+      progressText.textContent = `${toArabicDigits(answeredCount)} من ${toArabicDigits(QUESTIONS.length)}`;
+      progressBar.style.width = `${percentage}%`;
+    }
+
+    function renderQuestions(): void {
+      const container = document.getElementById("questions-container") as HTMLElement;
+      container.innerHTML = "";
+
+      QUESTIONS.forEach((q: Question, index: number) => {
+        const card = document.createElement("article");
+        card.className = "bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200";
+        card.id = `q-card-${index}`;
+
+        let tableHtml = "";
+        if (q.table) {
+          const ths = q.table.headers
+            .map((h: string) => `<th class="py-2 px-4 bg-blue-50 text-blue-950 font-extrabold border border-slate-300">${h}</th>`)
+            .join("");
+          const trs = q.table.rows
+            .map(
+              (r: string[]) =>
+                `<tr>${r
+                  .map((cell: string) => `<td class="py-2 px-4 border border-slate-300 font-bold text-slate-800">${cell}</td>`)
+                  .join("")}</tr>`
+            )
+            .join("");
+          tableHtml = `
+            <div class="my-4 overflow-x-auto">
+              <table class="w-full max-w-xs text-center border-collapse rounded-lg overflow-hidden text-sm">
+                <thead><tr>${ths}</tr></thead>
+                <tbody>${trs}</tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        const optionsHtml = q.options
+          .map(
+            (opt: QuestionOption) => `
+            <label
+              id="lbl-${index}-${opt.key}"
+              class="option-card flex items-center gap-3 p-3.5 rounded-xl border-2 border-slate-200 cursor-pointer font-bold text-slate-800 bg-white select-none"
+            >
+              <input
+                type="radio"
+                name="q_${index}"
+                value="${opt.key}"
+                class="w-5 h-5 accent-blue-800 cursor-pointer shrink-0"
+              />
+              <span class="text-base">${opt.text}</span>
+            </label>
+          `
+          )
+          .join("");
+
+        card.innerHTML = `
+          <div class="flex items-start gap-3.5 mb-4">
+            <span class="bg-blue-900 text-white min-w-[36px] h-9 rounded-xl flex items-center justify-center font-extrabold text-base shrink-0 shadow-sm">
+              ${toArabicDigits(q.originalNumber)}
+            </span>
+            <h4 class="text-base sm:text-lg font-extrabold text-slate-900 leading-relaxed pt-0.5">
+              ${q.text}
+            </h4>
+          </div>
+          ${tableHtml}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${optionsHtml}
+          </div>
+          <div id="sol-${index}" class="hidden mt-4 p-4 rounded-xl border-r-4 text-sm sm:text-base leading-relaxed"></div>
+        `;
+
+        container.appendChild(card);
+
+        const radios = card.querySelectorAll<HTMLInputElement>(`input[name="q_${index}"]`);
+        radios.forEach((radio: HTMLInputElement) => {
+          radio.addEventListener("change", () => {
+            card.querySelectorAll(".option-card").forEach((lbl) => lbl.classList.remove("option-selected"));
+            const selectedLabel = document.getElementById(`lbl-${index}-${radio.value}`);
+            if (selectedLabel) selectedLabel.classList.add("option-selected");
+            updateProgress();
+          });
+        });
+      });
+    }
+
+    function handleQuizSubmit(e: Event): void {
+      e.preventDefault();
+
+      const nameInput = document.getElementById("student-name") as HTMLInputElement;
+      const classSelect = document.getElementById("student-class") as HTMLSelectElement;
+      const studentName: string = nameInput.value.trim();
+
+      if (!studentName) {
+        showNotification("فضلاً اكتب اسم الطالب الثلاثي أولاً قبل تسليم الاختبار.");
+        nameInput.focus();
+        nameInput.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+
+      for (let i = 0; i < QUESTIONS.length; i++) {
+        const checked = document.querySelector<HTMLInputElement>(`input[name="q_${i}"]:checked`);
+        if (!checked) {
+          const qNumArabic = toArabicDigits(QUESTIONS[i].originalNumber);
+          showNotification(`يرجى الإجابة عن السؤال رقم (${qNumArabic}) قبل إنهاء الاختبار.`);
+          document.getElementById(`q-card-${i}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+      }
+
+      let score: number = 0;
+      const records: StudentAnswerRecord[] = [];
+
+      QUESTIONS.forEach((q: Question, idx: number) => {
+        const checked = document.querySelector<HTMLInputElement>(`input[name="q_${idx}"]:checked`)!;
+        const userKey: string = checked.value;
+        const isCorrect: boolean = userKey === q.correctKey;
+
+        if (isCorrect) score++;
+
+        const userOpt = q.options.find((o) => o.key === userKey)!;
+        const correctOpt = q.options.find((o) => o.key === q.correctKey)!;
+
+        records.push({
+          questionNum: q.originalNumber,
+          selectedText: userOpt.text,
+          correctText: correctOpt.text,
+          isCorrect
+        });
+
+        const allRadios = document.querySelectorAll<HTMLInputElement>(`input[name="q_${idx}"]`);
+        allRadios.forEach((r) => (r.disabled = true));
+
+        const card = document.getElementById(`q-card-${idx}`);
+        card?.querySelectorAll(".option-card").forEach((lbl) => {
+          lbl.classList.add("disabled-option", "cursor-default");
+          lbl.classList.remove("option-selected");
+        });
+
+        const correctLbl = document.getElementById(`lbl-${idx}-${q.correctKey}`);
+        correctLbl?.classList.add("option-correct");
+
+        if (!isCorrect) {
+          const wrongLbl = document.getElementById(`lbl-${idx}-${userKey}`);
+          wrongLbl?.classList.add("option-wrong");
+        }
+
+        // إظهار صندوق طريقة الحل التفصيلية أسفل كل سؤال
+        const solBox = document.getElementById(`sol-${idx}`) as HTMLElement;
+        solBox.classList.remove("hidden");
+        if (isCorrect) {
+          solBox.classList.add("bg-green-50", "border-green-600", "text-green-950");
+        } else {
+          solBox.classList.add("bg-red-50", "border-red-600", "text-red-950");
+        }
+
+        solBox.innerHTML = `
+          <div class="font-extrabold mb-1">
+            ${isCorrect ? "✅ إجابة صحيحة!" : `❌ إجابة خاطئة (الإجابة الصحيحة: ${correctOpt.text})`}
+          </div>
+          <div><span class="font-extrabold underline">طريقة الحل:</span> ${q.explanation}</div>
+        `;
+      });
+
+      // تعبئة بطاقة التقرير المصور
+      const today = new Date().toLocaleDateString("ar-SA");
+      (document.getElementById("rep-name") as HTMLElement).textContent = studentName;
+      (document.getElementById("rep-class") as HTMLElement).textContent = classSelect.value;
+      (document.getElementById("rep-date") as HTMLElement).textContent = today;
+      (document.getElementById("rep-grade") as HTMLElement).textContent = getGradeLabel(score);
+      (document.getElementById("rep-score") as HTMLElement).textContent = toArabicDigits(score);
+
+      const tbody = document.getElementById("rep-table-body") as HTMLElement;
+      tbody.innerHTML = records
+        .map(
+          (rec: StudentAnswerRecord) => `
+          <tr class="${rec.isCorrect ? "bg-white" : "bg-red-50/40"}">
+            <td class="py-2 px-2 text-blue-950">س ${toArabicDigits(rec.questionNum)}</td>
+            <td class="py-2 px-2 text-slate-800">${rec.selectedText}</td>
+            <td class="py-2 px-2 text-slate-800">${rec.correctText}</td>
+            <td class="py-2 px-2 ${rec.isCorrect ? "text-green-600" : "text-red-600"}">
+              ${rec.isCorrect ? "✔ صحيح" : "✘ خطأ"}
+            </td>
+          </tr>
+        `
+        )
+        .join("");
+
+      nameInput.disabled = true;
+      classSelect.disabled = true;
+      (document.getElementById("submit-btn") as HTMLButtonElement).classList.add("hidden");
+
+      const resultSection = document.getElementById("result-section") as HTMLElement;
+      resultSection.classList.remove("hidden");
+      showNotification(`تم تصحيح الاختبار! درجتك هي ${toArabicDigits(score)} من ١٠`, "🎉");
+      resultSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function generateReportCanvas(): Promise<HTMLCanvasElement> {
+      const captureElement = document.getElementById("report-capture-area") as HTMLElement;
+      // @ts-ignore: html2canvas محملة من CDN
+      return await html2canvas(captureElement, {
+        scale: 2,
+        backgroundColor: "#ffffff",
+        useCORS: true
+      });
+    }
+
+    function triggerImageDownload(blob: Blob, fileName: string): void {
+      const downloadUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(downloadUrl);
+    }
+
+    async function downloadReportImageDirectly(): Promise<void> {
+      const studentName = (document.getElementById("student-name") as HTMLInputElement).value.trim() || "طالب";
+      const btn = document.getElementById("download-img-btn") as HTMLButtonElement;
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.textContent = "جاري حفظ الصورة...";
+
+      try {
+        const canvas = await generateReportCanvas();
+        const blob: Blob | null = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+        if (!blob) throw new Error("فشل إنشاء الصورة");
+
+        const fileName = `تقرير_رياضيات_${studentName.replace(/\s+/g, "_")}.png`;
+        triggerImageDownload(blob, fileName);
+        showNotification("تم تنزيل صورة التقرير بنجاح!", "✅");
+      } catch (err) {
+        console.error(err);
+        showNotification("حدث خطأ أثناء تنزيل الصورة، حاول مرة أخرى.", "❌");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+      }
+    }
+
+    async function sendReportImageToWhatsApp(): Promise<void> {
+      const studentName = (document.getElementById("student-name") as HTMLInputElement).value.trim();
+      const studentClass = (document.getElementById("student-class") as HTMLSelectElement).value;
+      const scoreText = (document.getElementById("rep-score") as HTMLElement).textContent || "٠";
+      const hintBox = document.getElementById("share-hint") as HTMLElement;
+
+      const btn = document.getElementById("send-whatsapp-btn") as HTMLButtonElement;
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.textContent = "جاري تجهيز صورة التقرير...";
+
+      const summaryMessage = `السلام عليكم ورحمة الله وبركاته، مرفق تقرير اختبار الرياضيات - الفترة الثانية.\nاسم الطالب: ${studentName}\nالفصل: ${studentClass}\nالدرجة: ${scoreText} / ١٠`;
+
+      try {
+        const canvas = await generateReportCanvas();
+        const blob: Blob | null = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+        if (!blob) throw new Error("فشل إنشاء الصورة");
+
+        const fileName = `تقرير_رياضيات_${studentName.replace(/\s+/g, "_")}.png`;
+        // تنزيل صورة التقرير تلقائياً في الجهاز لتسهيل إرفاقها داخل محادثة الواتساب مباشرة
+        triggerImageDownload(blob, fileName);
+
+        hintBox.classList.remove("hidden");
+        hintBox.textContent =
+          "تم تنزيل صورة التقرير تلقائياً! جاري فتح محادثة الواتساب على رقم المعلم (966572542247)؛ أرفق الصورة من المعرض واضغط إرسال.";
+
+        // فتح رابط الواتساب مباشرة إلى رقم المعلم مع نص التقرير
+        const waUrl = `https://wa.me/${TEACHER_WHATSAPP}?text=${encodeURIComponent(summaryMessage)}`;
+        window.open(waUrl, "_blank", "noopener,noreferrer");
+      } catch (err) {
+        console.error(err);
+        const waUrl = `https://wa.me/${TEACHER_WHATSAPP}?text=${encodeURIComponent(summaryMessage)}`;
+        window.open(waUrl, "_blank", "noopener,noreferrer");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+      }
+    }
+
+    function resetQuiz(): void {
+      const nameInput = document.getElementById("student-name") as HTMLInputElement;
+      const classSelect = document.getElementById("student-class") as HTMLSelectElement;
+
+      nameInput.value = "";
+      nameInput.disabled = false;
+      classSelect.selectedIndex = 0;
+      classSelect.disabled = false;
+
+      (document.getElementById("submit-btn") as HTMLButtonElement).classList.remove("hidden");
+      (document.getElementById("result-section") as HTMLElement).classList.add("hidden");
+      (document.getElementById("share-hint") as HTMLElement).classList.add("hidden");
+
+      renderQuestions();
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showNotification("تمت إعادة الاختبار بنجاح.", "🔄");
+    }
+
+    // تهيئة التطبيق
+    renderQuestions();
+    updateProgress();
+    document.getElementById("quiz-form")?.addEventListener("submit", handleQuizSubmit);
+    document.getElementById("send-whatsapp-btn")?.addEventListener("click", sendReportImageToWhatsApp);
+    document.getElementById("download-img-btn")?.addEventListener("click", downloadReportImageDirectly);
+    document.getElementById("retry-btn")?.addEventListener("click", resetQuiz);
+  </script>
+
+  <!-- مترجم ومُشغّل TypeScript التلقائي في المتصفح -->
+  <script>
+    (function compileAndRunTypeScript() {
+      function executeTS() {
+        const tsScripts = document.querySelectorAll('script[type="text/typescript"]');
+        tsScripts.forEach(function (script) {
+          if (script.dataset.compiled === "true") return;
+          script.dataset.compiled = "true";
+          const jsCode = window.ts.transpile(script.textContent, {
+            target: window.ts.ScriptTarget.ES2020
+          });
+          const executableScript = document.createElement("script");
+          executableScript.textContent = jsCode;
+          document.body.appendChild(executableScript);
+        });
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", executeTS);
+      } else {
+        executeTS();
+      }
+    })();
+  </script>
+</body>
+</html>
+```
